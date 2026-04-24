@@ -11,6 +11,20 @@ using UnityEngine;
 
 namespace TheBucket
 {
+    // ── Shared popup helper ───────────────────────────────────────────────
+    internal static class GameUI
+    {
+        internal static void Popup(string msg)
+        {
+            try
+            {
+                Il2CppCMS.UI.UIManager.Get()
+                    .ShowPopup(msg, Il2Cpp.PopupType.Normal);
+            }
+            catch { }
+        }
+    }
+
     public class TheBucketPlugin : MelonMod
     {
         internal static MelonLogger.Instance Log => Melon<TheBucketPlugin>.Logger;
@@ -63,7 +77,12 @@ namespace TheBucket
                 if (localPath.Contains("Bucket_1_With_Water"))
                 {
                     var car = FindNearestCar(t.position, 5f);
-                    if (car == null) { Log.Msg("[TheBucket] Wash: no car within 5m"); return; }
+                    if (car == null)
+                    {
+                        Log.Msg("[TheBucket] Wash: no car within 5m");
+                        GameUI.Popup("<color=#ff6060>🪣 No car nearby to wash!</color>");
+                        return;
+                    }
                     _washPanel?.OpenFor(car);
                     return;
                 }
@@ -71,7 +90,12 @@ namespace TheBucket
                 if (localPath.Contains("Spray_Paint"))
                 {
                     var car = FindNearestCar(t.position, 5f);
-                    if (car == null) { Log.Msg("[TheBucket] Paint: no car within 5m"); return; }
+                    if (car == null)
+                    {
+                        Log.Msg("[TheBucket] Paint: no car within 5m");
+                        GameUI.Popup("<color=#ff6060>🎨 No car nearby to paint!</color>");
+                        return;
+                    }
                     _paintPanel?.OpenFor(car);
                     return;
                 }
@@ -101,7 +125,7 @@ namespace TheBucket
 
         internal static Il2CppCMS.Core.Car.CarLoader FindNearestCar(Vector3 origin, float maxDist)
         {
-            var components = UnityEngine.Object.FindObjectsOfType<Il2CppCMS.Core.Car.CarLoaderOnCar>(true);
+            var components = UnityEngine.Object.FindObjectsOfType<Il2CppCMS.Core.Car.CarLoaderOnCar > (true);
 
             Il2CppCMS.Core.Car.CarLoader best = null;
             float bestD = float.MaxValue;
@@ -191,29 +215,29 @@ namespace TheBucket
                 if (dbg == null)
                 {
                     Melon<TheBucketPlugin>.Logger.Warning("[TheBucket] CarDebug null");
+                    GameUI.Popup("<color=#ff6060>🪣 Wash failed: CarDebug not found.</color>");
                     return;
                 }
 
-                // Wyzeruj brud i kurz
                 InvokeFloat(dbg, "SetDirtness", 0f);
                 InvokeFloat(dbg, "SetDustLevel", 0f);
 
-                // Odczytaj WashFactor przez property getter — wywołaj toggle
-                // tylko jeśli auto NIE jest jeszcze umyte (WashFactor == false)
                 bool washed = GetWashFactor(dbg);
                 if (!washed)
                     InvokeVoid(dbg, "ToggleWashFactor");
 
                 _lblCar.SetText($"✅  {_car.CarID}  — washed!");
                 _lblCar.SetColor(new Color(0.20f, 0.90f, 0.40f, 1f));
+
+                GameUI.Popup($"<color=#40e870>🚿 {_car.CarID} has been washed!</color>");
             }
             catch (Exception ex)
             {
                 Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] Wash err: {ex.Message}");
+                GameUI.Popup("<color=#ff6060>🪣 Wash failed. See MelonLoader log.</color>");
             }
         }
 
-        // Czyta property WashFactor przez getter get_WashFactor()
         private static bool GetWashFactor(Il2Cpp.CarDebug dbg)
         {
             try
@@ -279,6 +303,9 @@ namespace TheBucket
         private bool _revertPending = false;
         private float _revertTimer = 0f;
 
+        // Odliczanie w popupie — wysyłamy popup tylko gdy zmienia się sekunda
+        private int _lastPopupSecond = -1;
+
         public bool IsVisible => _isVisible;
 
         public void Close()
@@ -286,17 +313,14 @@ namespace TheBucket
             _isVisible = false;
             _panel?.SetVisible(false);
 
-            // Odliczanie zaczyna się DOPIERO po zamknięciu panelu
             if (_previewColorIdx >= 0 && !_committed)
             {
                 _revertPending = true;
                 _revertTimer = REVERT_DELAY;
+                _lastPopupSecond = (int)REVERT_DELAY; // wymuś popup od razu
             }
         }
 
-        // Build — tylko szkielet panelu BEZ palety i BEZ przycisków akcji.
-        // Paleta i przyciski są dodawane w OpenFor, żeby móc je odświeżać
-        // przy każdym otwarciu bez duplikowania.
         public void Build()
         {
             FrameworkAPI.DestroyPanel(ID);
@@ -319,23 +343,19 @@ namespace TheBucket
             _panel.SetVisible(false);
         }
 
-        // OpenFor — niszczy i buduje panel od zera przy każdym otwarciu.
-        // To eliminuje duplikowanie przycisków i palety.
         public void OpenFor(Il2CppCMS.Core.Car.CarLoader car)
         {
-            // Anuluj pending revert jeśli user wrócił przed upływem czasu
             _revertPending = false;
             _revertTimer = 0f;
+            _lastPopupSecond = -1;
 
             _car = car;
             _committed = false;
             _previewColorIdx = -1;
             _originalColorIdx = -1;
 
-            // Zniszcz stary panel i zbuduj nowy od zera
             Build();
 
-            // Nagłówek
             var hdr = _panel.AddRow(28f, 5f).AddLabel(
                 "🎨  SPRAY PAINT", 660f, new Color(0.85f, 0.50f, 1.00f, 1f));
             hdr.SetFontSize(14);
@@ -346,7 +366,7 @@ namespace TheBucket
             _lblCar.SetFontSize(12);
 
             _lblColorStatus = _panel.AddRow(22f, 3f).AddLabel(
-                "— choose color —", 660f, new Color(0.55f, 0.55f, 0.65f, 1f));
+                "— choose a color —", 660f, new Color(0.55f, 0.55f, 0.65f, 1f));
             _lblColorStatus.SetFontSize(12);
 
             _lblRevertTimer = _panel.AddRow(18f, 2f).AddLabel(
@@ -356,10 +376,8 @@ namespace TheBucket
             _panel.AddSeparator();
             _panel.AddSpace(4f);
 
-            // Paleta kolorów
             BuildColorPalette(car);
 
-            // Przyciski akcji
             _panel.AddSpace(8f);
             _panel.AddSeparator();
             var btnRow = _panel.AddRow(34f, 6f);
@@ -379,7 +397,7 @@ namespace TheBucket
                 var allColors = cl.AllowedColors;
                 if (allColors == null || allColors.Count == 0)
                 {
-                    _panel.AddLabel("  No colors")
+                    _panel.AddLabel("  No colors available")
                           .SetColor(new Color(0.5f, 0.5f, 0.6f, 1f));
                     return;
                 }
@@ -434,9 +452,8 @@ namespace TheBucket
         {
             if (_car == null) return;
 
-            // Odczytaj aktualny kolor PRZED pierwszym podglądem
             if (_originalColorIdx < 0)
-                _originalColorIdx = GetCurrentColorIdx(); // ← zamiast = 0
+                _originalColorIdx = GetCurrentColorIdx();
 
             _previewColorIdx = idx;
             _committed = false;
@@ -448,49 +465,25 @@ namespace TheBucket
             _lblRevertTimer.SetText("");
         }
 
-        private int GetCurrentColorIdx()
-        {
-            if (_car == null) return 0;
-            try
-            {
-                var current = _car.CurrentColor; // Color32
-                var ac = _car.AllowedColors;
-                if (ac == null || ac.Count == 0) return 0;
-
-                // Szukaj koloru z AllowedColors który pasuje do aktualnego
-                int bestIdx = 0;
-                float bestDist = float.MaxValue;
-                for (int i = 0; i < ac.Count; i++)
-                {
-                    var c = ac[i].Color; // Color32
-                    float dist = Math.Abs(c.r - current.r)
-                               + Math.Abs(c.g - current.g)
-                               + Math.Abs(c.b - current.b);
-                    if (dist < bestDist) { bestDist = dist; bestIdx = i; }
-                }
-                Melon<TheBucketPlugin>.Logger.Msg(
-                    $"[TheBucket] CurrentColor={current} → idx={bestIdx} dist={bestDist}");
-                return bestIdx;
-            }
-            catch (Exception ex)
-            {
-                Melon<TheBucketPlugin>.Logger.Warning(
-                    $"[TheBucket] GetCurrentColorIdx err: {ex.Message}");
-                return 0;
-            }
-        }
-
         private void OnCommitPaint()
         {
-            if (_car == null || _previewColorIdx < 0) return;
+            if (_car == null || _previewColorIdx < 0)
+            {
+                GameUI.Popup("<color=#ff6060>🎨 Select a color first!</color>");
+                return;
+            }
+
             try
             {
                 float money = Il2CppCMS.Shared.SharedGameDataManager.Instance.money;
                 if (money < PAINT_COST)
                 {
+                    string msg = $"<color=#ff6060>🎨 Not enough money! " +
+                                 $"({money:F0} / {PAINT_COST:F0}$)</color>";
                     _lblColorStatus.SetText(
-                        $"❌  Not enough money! ({money:F0} / {PAINT_COST:F0})");
+                        $"❌  Not enough money! ({money:F0} / {PAINT_COST:F0}$)");
                     _lblColorStatus.SetColor(new Color(1f, 0.3f, 0.3f, 1f));
+                    GameUI.Popup(msg);
                     return;
                 }
                 Il2CppCMS.Shared.SharedGameDataManager.Instance
@@ -506,20 +499,39 @@ namespace TheBucket
             _committed = true;
             _revertPending = false;
             _revertTimer = 0f;
+            _lastPopupSecond = -1;
             _originalColorIdx = _previewColorIdx;
 
             _lblColorStatus.SetText(
                 $"✅  Painted! #{_previewColorIdx}  (-{PAINT_COST:F0}$)");
             _lblColorStatus.SetColor(new Color(0.20f, 0.90f, 0.40f, 1f));
             _lblRevertTimer.SetText("");
+
+            GameUI.Popup($"<color=#40e870>🎨 {_car?.CarID} painted! " +
+                         $"-{PAINT_COST:F0}$</color>");
         }
 
         public void Tick(float dt)
         {
             if (!_revertPending) return;
+
             _revertTimer -= dt;
+
             if (_revertTimer <= 0f)
+            {
                 RevertNow();
+                return;
+            }
+
+            // Popup odliczający — wysyłamy tylko gdy zmienia się pełna sekunda
+            int secs = Mathf.CeilToInt(_revertTimer);
+            if (secs != _lastPopupSecond)
+            {
+                _lastPopupSecond = secs;
+                string color = secs <= 2 ? "#ff6060" : "#ffaa30";
+                GameUI.Popup(
+                    $"<color={color}>🎨 Preview color reverts in {secs}s...</color>");
+            }
         }
 
         private void RevertNow()
@@ -529,7 +541,41 @@ namespace TheBucket
 
             _revertPending = false;
             _revertTimer = 0f;
+            _lastPopupSecond = -1;
             _previewColorIdx = -1;
+
+            GameUI.Popup("<color=#a0a0c0>🎨 Color preview reverted.</color>");
+        }
+
+        private int GetCurrentColorIdx()
+        {
+            if (_car == null) return 0;
+            try
+            {
+                var current = _car.CurrentColor;
+                var ac = _car.AllowedColors;
+                if (ac == null || ac.Count == 0) return 0;
+
+                int bestIdx = 0;
+                float bestDist = float.MaxValue;
+                for (int i = 0; i < ac.Count; i++)
+                {
+                    var c = ac[i].Color;
+                    float dist = Math.Abs(c.r - current.r)
+                               + Math.Abs(c.g - current.g)
+                               + Math.Abs(c.b - current.b);
+                    if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+                }
+                Melon<TheBucketPlugin>.Logger.Msg(
+                    $"[TheBucket] CurrentColor={current} → idx={bestIdx} dist={bestDist}");
+                return bestIdx;
+            }
+            catch (Exception ex)
+            {
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] GetCurrentColorIdx err: {ex.Message}");
+                return 0;
+            }
         }
 
         private void ApplyColor(int idx)
