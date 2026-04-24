@@ -75,10 +75,6 @@ Download [_CMS2026_UITK_Framework v0.2.3+](https://www.nexusmods.com/carmechanic
 **Step 3 — Install TheBucket**  
 Place `TheBucket.dll` in your `Mods/` folder.
 
-📁 Game Folder
-└ 📁 Mods
-	└ 📄 _CMS2026_UITK_Framework.dll
-	└ 📄 TheBucket.dll
 
 ## Known Limitations
 
