@@ -74,3 +74,32 @@ Download [_CMS2026_UITK_Framework v0.2.3+](https://www.nexusmods.com/carmechanic
 
 **Step 3 — Install TheBucket**  
 Place `TheBucket.dll` in your `Mods/` folder.
+
+📁 Game Folder
+└ 📁 Mods
+	└ 📄 _CMS2026_UITK_Framework.dll
+	└ 📄 TheBucket.dll
+
+## Known Limitations
+
+- Works only in the **garage scene**
+- Car must be within **5 metres** of the item
+- Colours are limited to the car's factory palette — custom RGB not supported
+- Paint cost (1,000$) is non-refundable
+
+---
+
+## Notes
+
+This mod was built specifically for the demo. The full release already includes a wash station and paint booth natively — **this mod will not be updated once the full game is out**. Version 1.0.0 is the final release.
+
+---
+
+## License
+
+MIT — do whatever you want with it.
+
+---
+
+*Built on [CMS2026 UITK Framework](https://github.com/iBl4St3R/_CMS2026_UITK_Framework) — the community UI library for CMS 2026 mods.*  
+*Made by **Blaster***
