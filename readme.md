@@ -69,4 +69,8 @@ Walk up to the item and press **E**. A panel will appear.
 **Step 1 — Install MelonLoader**  
 Download and install [MelonLoader v0.7.2](https://melonwiki.xyz/#/?id=automated-installation) for your game.
 
-**Step 2 — In
+**Step 2 — Install UITK Framework** *(required)*  
+Download [_CMS2026_UITK_Framework v0.2.3+](https://www.nexusmods.com/carmechanicsimulator2026/mods/5) and place the DLL in your `Mods/` folder.
+
+**Step 3 — Install TheBucket**  
+Place `TheBucket.dll` in your `Mods/` folder.
