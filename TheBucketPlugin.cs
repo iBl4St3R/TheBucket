@@ -79,7 +79,6 @@ namespace TheBucket
             catch { }
         }
 
-        // ── Helpers ──────────────────────────────────────────────────────────
         private void EnsureGameScript()
         {
             if (_gsResolved) return;
@@ -102,13 +101,18 @@ namespace TheBucket
 
         internal static Il2CppCMS.Core.Car.CarLoader FindNearestCar(Vector3 origin, float maxDist)
         {
-            var loaders = UnityEngine.Object.FindObjectsOfType<Il2CppCMS.Core.Car.CarLoader>(true);
+            var components = UnityEngine.Object.FindObjectsOfType<Il2CppCMS.Core.Car.CarLoaderOnCar>(true);
+
             Il2CppCMS.Core.Car.CarLoader best = null;
             float bestD = float.MaxValue;
-            foreach (var cl in loaders)
+
+            foreach (var loc in components)
             {
+                var cl = loc.CarLoader;
+                if (cl == null) continue;
                 if (string.IsNullOrWhiteSpace(cl.CarID)) continue;
-                float d = Vector3.Distance(origin, cl.transform.position);
+
+                float d = Vector3.Distance(origin, loc.transform.position);
                 if (d <= maxDist && d < bestD) { bestD = d; best = cl; }
             }
             return best;
@@ -139,7 +143,6 @@ namespace TheBucket
             _panel.SetScrollbarVisible(false);
             _panel.SetDragWhenScrollable(true);
 
-            // style
             {
                 var ve = UIRuntime.WrapVE(_panel.GetPanelRawPtr());
                 var st = UIRuntime.GetStyle(ve);
@@ -149,17 +152,21 @@ namespace TheBucket
                 S.BorderWidth(st, 1.5f);
             }
 
-            var hdr = _panel.AddRow(28f, 5f).AddLabel("🪣  WASH CAR", 320f, new Color(0.35f, 0.80f, 1.00f, 1f));
+            var hdr = _panel.AddRow(28f, 5f).AddLabel(
+                "🪣  WASH CAR", 320f, new Color(0.35f, 0.80f, 1.00f, 1f));
             hdr.SetFontSize(14);
             _panel.AddSeparator();
 
-            _lblCar = _panel.AddRow(24f, 4f).AddLabel("—", 320f, new Color(0.65f, 0.65f, 0.75f, 1f));
+            _lblCar = _panel.AddRow(24f, 4f).AddLabel(
+                "—", 320f, new Color(0.65f, 0.65f, 0.75f, 1f));
             _lblCar.SetFontSize(12);
             _panel.AddSpace(6f);
 
             var row = _panel.AddRow(32f, 6f);
-            row.AddButton("🚿  Wash (free)", 200f, OnWash, new Color(0.08f, 0.22f, 0.38f, 1f));
-            row.AddButton("✕  Close", 110f, Close, new Color(0.35f, 0.08f, 0.08f, 1f));
+            row.AddButton("🚿  Wash (free)", 200f, OnWash,
+                new Color(0.08f, 0.22f, 0.38f, 1f));
+            row.AddButton("✕  Close", 110f, Close,
+                new Color(0.35f, 0.08f, 0.08f, 1f));
 
             _panel.SetVisible(false);
         }
@@ -168,6 +175,7 @@ namespace TheBucket
         {
             _car = car;
             _lblCar.SetText($"Car: {car.CarID}");
+            _lblCar.SetColor(new Color(0.65f, 0.65f, 0.75f, 1f));
             _isVisible = true;
             _panel.SetVisible(true);
         }
@@ -180,30 +188,71 @@ namespace TheBucket
             try
             {
                 var dbg = _car.gameObject.GetComponent<Il2Cpp.CarDebug>();
-                if (dbg == null) { Melon<TheBucketPlugin>.Logger.Warning("[TheBucket] CarDebug null"); return; }
-                // SetDirtness(0) + SetDustLevel(0) + ToggleWashFactor via reflection
+                if (dbg == null)
+                {
+                    Melon<TheBucketPlugin>.Logger.Warning("[TheBucket] CarDebug null");
+                    return;
+                }
+
+                // Wyzeruj brud i kurz
                 InvokeFloat(dbg, "SetDirtness", 0f);
                 InvokeFloat(dbg, "SetDustLevel", 0f);
-                InvokeVoid(dbg, "ToggleWashFactor");
+
+                // Odczytaj WashFactor przez property getter — wywołaj toggle
+                // tylko jeśli auto NIE jest jeszcze umyte (WashFactor == false)
+                bool washed = GetWashFactor(dbg);
+                if (!washed)
+                    InvokeVoid(dbg, "ToggleWashFactor");
+
                 _lblCar.SetText($"✅  {_car.CarID}  — washed!");
                 _lblCar.SetColor(new Color(0.20f, 0.90f, 0.40f, 1f));
             }
-            catch (Exception ex) { Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] Wash err: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] Wash err: {ex.Message}");
+            }
+        }
+
+        // Czyta property WashFactor przez getter get_WashFactor()
+        private static bool GetWashFactor(Il2Cpp.CarDebug dbg)
+        {
+            try
+            {
+                var mi = dbg.GetType().GetMethod("get_WashFactor",
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Instance);
+                if (mi == null)
+                {
+                    Melon<TheBucketPlugin>.Logger.Warning(
+                        "[TheBucket] get_WashFactor not found");
+                    return false;
+                }
+                return (bool)mi.Invoke(dbg, null);
+            }
+            catch (Exception ex)
+            {
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] GetWashFactor err: {ex.Message}");
+                return false;
+            }
         }
 
         private static void InvokeVoid(Il2Cpp.CarDebug dbg, string name)
         {
             var mi = dbg.GetType().GetMethod(name,
-                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.NonPublic);
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance);
             mi?.Invoke(dbg, null);
         }
 
         private static void InvokeFloat(Il2Cpp.CarDebug dbg, string name, float v)
         {
             var mi = dbg.GetType().GetMethod(name,
-                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.NonPublic);
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance);
             mi?.Invoke(dbg, new object[] { v });
         }
     }
@@ -224,37 +273,30 @@ namespace TheBucket
         private bool _isVisible;
 
         private Il2CppCMS.Core.Car.CarLoader _car;
-
-        // Oryginalny kolor (zapisany przy otwarciu)
         private int _originalColorIdx = -1;
-
-        // Podgląd — wybrany ale niezatwierdzony kolor
         private int _previewColorIdx = -1;
-        private bool _previewActive = false;
-
-        // Revert countdown
-        private float _revertTimer = 0f;
-        private bool _revertPending = false;
-
-        // Czy kolor został zatwierdzony przyciskiem Paint
         private bool _committed = false;
+        private bool _revertPending = false;
+        private float _revertTimer = 0f;
 
         public bool IsVisible => _isVisible;
 
         public void Close()
         {
-            // Jeśli kolor nie zatwierdzony — przywróć natychmiast
-            if (_previewActive && !_committed)
-                RevertNow();
-
             _isVisible = false;
             _panel?.SetVisible(false);
-            _previewActive = false;
-            _revertPending = false;
-            _committed = false;
-            _revertTimer = 0f;
+
+            // Odliczanie zaczyna się DOPIERO po zamknięciu panelu
+            if (_previewColorIdx >= 0 && !_committed)
+            {
+                _revertPending = true;
+                _revertTimer = REVERT_DELAY;
+            }
         }
 
+        // Build — tylko szkielet panelu BEZ palety i BEZ przycisków akcji.
+        // Paleta i przyciski są dodawane w OpenFor, żeby móc je odświeżać
+        // przy każdym otwarciu bez duplikowania.
         public void Build()
         {
             FrameworkAPI.DestroyPanel(ID);
@@ -274,52 +316,57 @@ namespace TheBucket
                 S.BorderWidth(st, 1.5f);
             }
 
-            var hdr = _panel.AddRow(28f, 5f).AddLabel("🎨  SPRAY PAINT", 660f, new Color(0.85f, 0.50f, 1.00f, 1f));
+            _panel.SetVisible(false);
+        }
+
+        // OpenFor — niszczy i buduje panel od zera przy każdym otwarciu.
+        // To eliminuje duplikowanie przycisków i palety.
+        public void OpenFor(Il2CppCMS.Core.Car.CarLoader car)
+        {
+            // Anuluj pending revert jeśli user wrócił przed upływem czasu
+            _revertPending = false;
+            _revertTimer = 0f;
+
+            _car = car;
+            _committed = false;
+            _previewColorIdx = -1;
+            _originalColorIdx = -1;
+
+            // Zniszcz stary panel i zbuduj nowy od zera
+            Build();
+
+            // Nagłówek
+            var hdr = _panel.AddRow(28f, 5f).AddLabel(
+                "🎨  SPRAY PAINT", 660f, new Color(0.85f, 0.50f, 1.00f, 1f));
             hdr.SetFontSize(14);
             _panel.AddSeparator();
 
-            _lblCar = _panel.AddRow(22f, 3f).AddLabel("—", 660f, new Color(0.65f, 0.65f, 0.75f, 1f));
+            _lblCar = _panel.AddRow(22f, 3f).AddLabel(
+                $"Car: {car.CarID}", 660f, new Color(0.65f, 0.65f, 0.75f, 1f));
             _lblCar.SetFontSize(12);
 
-            _lblColorStatus = _panel.AddRow(22f, 3f).AddLabel("— pick a color —", 660f, new Color(0.55f, 0.55f, 0.65f, 1f));
+            _lblColorStatus = _panel.AddRow(22f, 3f).AddLabel(
+                "— choose color —", 660f, new Color(0.55f, 0.55f, 0.65f, 1f));
             _lblColorStatus.SetFontSize(12);
 
-            _lblRevertTimer = _panel.AddRow(18f, 2f).AddLabel("", 660f, new Color(1f, 0.65f, 0.20f, 1f));
+            _lblRevertTimer = _panel.AddRow(18f, 2f).AddLabel(
+                "", 660f, new Color(1f, 0.65f, 0.20f, 1f));
             _lblRevertTimer.SetFontSize(11);
 
             _panel.AddSeparator();
             _panel.AddSpace(4f);
 
-            // Placeholder — kolory budowane w OpenFor
-            _panel.SetVisible(false);
-        }
-
-        public void OpenFor(Il2CppCMS.Core.Car.CarLoader car)
-        {
-            // Rebuild panelu z kolorami tego auta
-            FrameworkAPI.DestroyPanel(ID);
-            Build();
-
-            _car = car;
-            _committed = false;
-            _previewActive = false;
-            _revertPending = false;
-            _revertTimer = 0f;
-            _originalColorIdx = -1;
-            _previewColorIdx = -1;
-
-            _lblCar.SetText($"Car: {car.CarID}");
-
-            // Zbuduj paletę
+            // Paleta kolorów
             BuildColorPalette(car);
 
-            // Przycisk Paint na dole
+            // Przyciski akcji
             _panel.AddSpace(8f);
             _panel.AddSeparator();
             var btnRow = _panel.AddRow(34f, 6f);
-            btnRow.AddButton($"🖌  PAINT  (-{PAINT_COST:F0}$)", 260f, OnCommitPaint,
-                new Color(0.28f, 0.08f, 0.32f, 1f));
-            btnRow.AddButton("✕  Close", 120f, Close, new Color(0.35f, 0.08f, 0.08f, 1f));
+            btnRow.AddButton($"🖌  PAINT  (-{PAINT_COST:F0}$)", 260f,
+                OnCommitPaint, new Color(0.28f, 0.08f, 0.32f, 1f));
+            btnRow.AddButton("✕  Close", 120f, Close,
+                new Color(0.35f, 0.08f, 0.08f, 1f));
 
             _isVisible = true;
             _panel.SetVisible(true);
@@ -332,7 +379,8 @@ namespace TheBucket
                 var allColors = cl.AllowedColors;
                 if (allColors == null || allColors.Count == 0)
                 {
-                    _panel.AddLabel("  No colors available").SetColor(new Color(0.5f, 0.5f, 0.6f, 1f));
+                    _panel.AddLabel("  No colors")
+                          .SetColor(new Color(0.5f, 0.5f, 0.6f, 1f));
                     return;
                 }
 
@@ -355,9 +403,14 @@ namespace TheBucket
                         {
                             var rawCol = allColors[gIdx].Color;
                             cr = rawCol.r; cg = rawCol.g; cb = rawCol.b;
-                            if (cr > 1f || cg > 1f || cb > 1f) { cr /= 255f; cg /= 255f; cb /= 255f; }
-                            cr = Mathf.Clamp01(cr); cg = Mathf.Clamp01(cg); cb = Mathf.Clamp01(cb);
-                            hexStr = $"#{Mathf.RoundToInt(cr * 255):X2}{Mathf.RoundToInt(cg * 255):X2}{Mathf.RoundToInt(cb * 255):X2}";
+                            if (cr > 1f || cg > 1f || cb > 1f)
+                            { cr /= 255f; cg /= 255f; cb /= 255f; }
+                            cr = Mathf.Clamp01(cr);
+                            cg = Mathf.Clamp01(cg);
+                            cb = Mathf.Clamp01(cb);
+                            hexStr = $"#{Mathf.RoundToInt(cr * 255):X2}" +
+                                     $"{Mathf.RoundToInt(cg * 255):X2}" +
+                                     $"{Mathf.RoundToInt(cb * 255):X2}";
                         }
                         catch { }
 
@@ -365,13 +418,15 @@ namespace TheBucket
                         var capCol = new Color(cr, cg, cb, 1f);
                         string capHex = hexStr;
 
-                        cbRow.AddButton("", CBW, () => OnPickColor(capIdx, capCol, capHex), capCol);
+                        cbRow.AddButton("", CBW,
+                            () => OnPickColor(capIdx, capCol, capHex), capCol);
                     }
                 }
             }
             catch (Exception ex)
             {
-                Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] BuildColorPalette: {ex.Message}");
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] BuildColorPalette: {ex.Message}");
             }
         }
 
@@ -379,54 +434,82 @@ namespace TheBucket
         {
             if (_car == null) return;
 
-            // Zapisz oryginalny kolor przy pierwszym podglądzie
+            // Odczytaj aktualny kolor PRZED pierwszym podglądem
             if (_originalColorIdx < 0)
-                _originalColorIdx = GetCurrentColorIdx();
+                _originalColorIdx = GetCurrentColorIdx(); // ← zamiast = 0
 
             _previewColorIdx = idx;
-            _previewActive = true;
             _committed = false;
 
-            // Zastosuj podgląd
             ApplyColor(idx);
 
-            _lblColorStatus.SetText($"Preview: #{idx}  {hex}");
+            _lblColorStatus.SetText($"Preview: #{idx}  {hex}  — close or click PAINT");
             _lblColorStatus.SetColor(col);
+            _lblRevertTimer.SetText("");
+        }
 
-            // Uruchom revert countdown
-            _revertPending = true;
-            _revertTimer = REVERT_DELAY;
-            _lblRevertTimer.SetText($"Reverts in {_revertTimer:F0}s — click PAINT to confirm");
+        private int GetCurrentColorIdx()
+        {
+            if (_car == null) return 0;
+            try
+            {
+                var current = _car.CurrentColor; // Color32
+                var ac = _car.AllowedColors;
+                if (ac == null || ac.Count == 0) return 0;
+
+                // Szukaj koloru z AllowedColors który pasuje do aktualnego
+                int bestIdx = 0;
+                float bestDist = float.MaxValue;
+                for (int i = 0; i < ac.Count; i++)
+                {
+                    var c = ac[i].Color; // Color32
+                    float dist = Math.Abs(c.r - current.r)
+                               + Math.Abs(c.g - current.g)
+                               + Math.Abs(c.b - current.b);
+                    if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+                }
+                Melon<TheBucketPlugin>.Logger.Msg(
+                    $"[TheBucket] CurrentColor={current} → idx={bestIdx} dist={bestDist}");
+                return bestIdx;
+            }
+            catch (Exception ex)
+            {
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] GetCurrentColorIdx err: {ex.Message}");
+                return 0;
+            }
         }
 
         private void OnCommitPaint()
         {
             if (_car == null || _previewColorIdx < 0) return;
-
-            // Sprawdź czy gracz ma kasa
             try
             {
                 float money = Il2CppCMS.Shared.SharedGameDataManager.Instance.money;
                 if (money < PAINT_COST)
                 {
-                    _lblColorStatus.SetText($"❌  Not enough money! ({money:F0} / {PAINT_COST:F0})");
+                    _lblColorStatus.SetText(
+                        $"❌  Not enough money! ({money:F0} / {PAINT_COST:F0})");
                     _lblColorStatus.SetColor(new Color(1f, 0.3f, 0.3f, 1f));
                     return;
                 }
-                Il2CppCMS.Shared.SharedGameDataManager.Instance.AddMoneyRpc(-(int)PAINT_COST);
+                Il2CppCMS.Shared.SharedGameDataManager.Instance
+                    .AddMoneyRpc(-(int)PAINT_COST);
             }
             catch (Exception ex)
             {
-                Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] Money check: {ex.Message}");
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] Money: {ex.Message}");
             }
 
-            // Zatwierdź kolor
             ApplyColor(_previewColorIdx);
             _committed = true;
             _revertPending = false;
             _revertTimer = 0f;
-            _originalColorIdx = _previewColorIdx; // nowy "oryginalny"
-            _lblColorStatus.SetText($"✅  Painted! #{_previewColorIdx}  (-{PAINT_COST:F0}$)");
+            _originalColorIdx = _previewColorIdx;
+
+            _lblColorStatus.SetText(
+                $"✅  Painted! #{_previewColorIdx}  (-{PAINT_COST:F0}$)");
             _lblColorStatus.SetColor(new Color(0.20f, 0.90f, 0.40f, 1f));
             _lblRevertTimer.SetText("");
         }
@@ -435,13 +518,8 @@ namespace TheBucket
         {
             if (!_revertPending) return;
             _revertTimer -= dt;
-            if (_revertTimer > 0f)
-            {
-                _lblRevertTimer.SetText($"Reverts in {_revertTimer:F0}s — click PAINT to confirm");
-                return;
-            }
-            // Czas minął — revert
-            RevertNow();
+            if (_revertTimer <= 0f)
+                RevertNow();
         }
 
         private void RevertNow()
@@ -451,11 +529,7 @@ namespace TheBucket
 
             _revertPending = false;
             _revertTimer = 0f;
-            _previewActive = false;
             _previewColorIdx = -1;
-            _lblColorStatus.SetText("— color reverted —");
-            _lblColorStatus.SetColor(new Color(0.55f, 0.55f, 0.65f, 1f));
-            _lblRevertTimer.SetText("");
         }
 
         private void ApplyColor(int idx)
@@ -465,18 +539,14 @@ namespace TheBucket
             {
                 var ac = _car.AllowedColors;
                 if (ac == null || idx < 0 || idx >= ac.Count) return;
-                Il2CppCMS.Core.Car.CarLoaderExtension.SetRandomCarColor(_car, ac[idx], false);
+                Il2CppCMS.Core.Car.CarLoaderExtension
+                    .SetRandomCarColor(_car, ac[idx], false);
             }
             catch (Exception ex)
             {
-                Melon<TheBucketPlugin>.Logger.Warning($"[TheBucket] ApplyColor: {ex.Message}");
+                Melon<TheBucketPlugin>.Logger.Warning(
+                    $"[TheBucket] ApplyColor: {ex.Message}");
             }
-        }
-
-        private int GetCurrentColorIdx()
-        {
-            // Zwraca 0 jako fallback — nie ma prostego API do odczytania aktualnego indeksu
-            return 0;
         }
     }
 }
