@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(TheBucket.TheBucketPlugin), "TheBucket", "1.0.0", "iBlaster")]
+[assembly: MelonInfo(typeof(TheBucket.TheBucketPlugin), "TheBucket", "1.1.0", "iBlaster")]
 [assembly: MelonGame("Red Dot Games", "Car Mechanic Simulator 2026 Demo")]
 [assembly: MelonGame("Red Dot Games", "Car Mechanic Simulator 2026")]
 
@@ -35,6 +35,8 @@ namespace TheBucket
         private WashPanel _washPanel;
         private PaintPanel _paintPanel;
 
+        private PartsUnlocker _partsUnlocker;
+
         public override void OnSceneWasInitialized(int buildIndex, string sceneName)
         {
             if (!sceneName.ToLower().Contains("garage")) return;
@@ -47,6 +49,10 @@ namespace TheBucket
             _paintPanel = new PaintPanel();
             _washPanel.Build();
             _paintPanel.Build();
+
+            // ── NOWE: reset unlockera przy kazdym wejsciu do garazu ──
+            _partsUnlocker ??= new PartsUnlocker();
+            _partsUnlocker.OnSceneReset();
         }
 
         public override void OnUpdate()
@@ -54,6 +60,8 @@ namespace TheBucket
             float dt = Time.deltaTime;
             _washPanel?.Tick(dt);
             _paintPanel?.Tick(dt);
+            _partsUnlocker?.Tick();
+
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
