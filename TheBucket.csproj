@@ -86,4 +86,10 @@
       OverwriteReadOnlyFiles="true" />
   </Target>
 
+  <!-- Skrypty REPL konsoli (runfile) i narzędzia nie są częścią moda -->
+  <ItemGroup>
+    <Compile Remove="Scripts/**" />
+    <None Include="Scripts/**" />
+  </ItemGroup>
+
 </Project>
