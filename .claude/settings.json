@@ -1,6 +1,10 @@
 {
   "permissions": {
-    "allow": [],
+    "allow": [
+	
+	 "Bash(bash Scripts/_build_check.sh)",
+      "Bash(bash Scripts/_check.sh:*)"
+	],
     "deny": [
       "Read(./bin/**)",
       "Read(./obj/**)",
@@ -15,7 +19,9 @@
       "Edit(//c/Users/usmat/source/repos/cms2027assembly/**)",
       "Edit(//c/Users/usmat/source/repos/GlideRail/**)",
       "Edit(//c/Users/usmat/source/repos/BlastCoreOS/**)",
-      "Edit(//c/Program Files (x86)/Steam/steamapps/common/Car Mechanic Simulator 2026 Demo/**)"
+      "Edit(//c/Program Files (x86)/Steam/steamapps/common/Car Mechanic Simulator 2026 Demo/**)",
+	  "Edit(//c/Users/usmat/source/repos/CMS2026_OXL/**)",
+      "Edit(//c/Users/usmat/source/repos/NPCGarageHelper/**)"
     ]
   }
 }

@@ -12,7 +12,7 @@
 
 ## Znaleziska z kodu
 
-1. **Emoji w popupach i etykietach** (🪣 🎨 ❌): czcionka gry 2027 ich nie rysuje (w GlideRail były □). Zamienić na tekst.
+1. **(Zrobione 2026-11-28, 2.0.0)** **Emoji w popupach i etykietach** (🪣 🎨 ❌): czcionka gry 2027 ich nie rysuje (w GlideRail były □). Zamienić na tekst.
 2. **`PAINT_COST` jako `float` rzutowany na `int`**, a gra trzyma pieniądze jako `long`. Przejść na `long` przy porcie.
 3. **`FindNearestCar` woła `FindObjectsOfType` przy każdym E**: akceptowalne (rzadkie), nie ruszać bez potrzeby.
 4. **`CursorManager`:** panele frameworka rodzą się widoczne bez `Request()`; wzór bilansowania w `GlideRail/GlideUi.cs`.
@@ -22,3 +22,5 @@
 1. Podgląd koloru zostawiony na aucie po wyjątku (np. przy wyjściu ze sceny w trakcie podglądu) = auto w kolorze, za który gracz nie zapłacił.
 2. Parts Unlocker zmienia dane sklepu gry w pamięci: ewentualny konflikt z innymi modami sklepu.
 3. Koniec wsparcia dema po wydaniu pełnej gry.
+
+- **(Zrobione 2026-11-28)** Błąd przeciągania naprawiony w frameworku 0.4.1, obejście `Ui.ResetDrag` usunięte. Przy wydaniu: wymagany framework 0.4.1+ (`Release.md`).

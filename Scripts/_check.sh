@@ -19,6 +19,7 @@ cat > "$DIR/replcheck.csproj" <<EOF
     <Reference Include="\$(I)\Il2Cppmscorlib.dll" /><Reference Include="\$(I)\UnityEngine.CoreModule.dll" /><Reference Include="\$(I)\Assembly-CSharp.dll" />
     <Reference Include="\$(I)\UnityEngine.UI.dll" /><Reference Include="\$(I)\UnityEngine.UIModule.dll" /><Reference Include="\$(I)\UnityEngine.PhysicsModule.dll" />
     <Reference Include="\$(I)\UnityEngine.InputLegacyModule.dll" /><Reference Include="\$(I)\UnityEngine.UIElementsModule.dll" /><Reference Include="\$(I)\UnityEngine.TextRenderingModule.dll" />
+    <Reference Include="\$(I)\Il2CppFusion.Runtime.dll" /><Reference Include="\$(I)\Il2CppSystem.dll" />
     <Reference Include="\$(N)\MelonLoader.dll" /><Reference Include="\$(N)\Il2CppInterop.Runtime.dll" /><Reference Include="\$(N)\Il2CppInterop.Common.dll" />
     <Reference Include="\$(M)\TheBucket.dll" /><Reference Include="\$(M)\_CMS2026_UITK_Framework.dll" />
   </ItemGroup>

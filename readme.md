@@ -1,101 +1,105 @@
-# 🪣 TheBucket
+# TheBucket
 
-> Wash and repaint your car using a bucket of water and a spray can — *Car Mechanic Simulator 2026 Demo*
+> Scrap, repair, wash, repaint and buy your shopping list in one go. *Car Mechanic Simulator 2027 Demo*
 
 ![logo](logo.png)
 
----
-
-## ℹ️ Demo-Only Mod
-
-The full game includes washing and painting natively. This mod exists because the demo does not.
+**Version 2.0.0** · [Changelog](CHANGELOG.md) · MIT
 
 ---
 
 ## What is TheBucket?
 
-The demo version of Car Mechanic Simulator 2026 does not include the car wash or paint booth. TheBucket fills that gap.
+The Car Mechanic Simulator 2027 demo has no Garage Manager, so there is no way to scrap junk or repair parts. TheBucket brings those services back with its own panels, right on the machines that already stand in your garage.
 
-Buy a **Bucket of Water** or a **Spray Paint Can** from the in-game shop, place them near your car, press **E**, and a panel opens. From there you can wash the car for free or repaint it for **1,000$** — choosing from the car's full factory colour palette.
+| Feature | How |
+|---|---|
+| **Scrap Salvage** | E on the Scrap Salvage machine: turn inventory parts into scrap and XP |
+| **Repair Table** | E on the Repair Table (parts): repair parts for scrap, Quick repair or Tune-up minigame, perk tree |
+| **Bulk shopping list** | Press 1 in any game shop: your shopping list goes into the cart |
+| **Wash and paint** | E on a Bucket of Water or Spray Paint can near the car |
+| **Body Shop unlocker** | "Only as used" parts can be bought new, automatically |
+
+The hint bar at the bottom of the screen shows which key to press when something can be used.
 
 ---
 
 ## Requirements
 
-- Car Mechanic Simulator 2026 (Demo)
+- Car Mechanic Simulator 2027 Demo
 - [MelonLoader v0.7.2+](https://melonwiki.xyz/#/?id=automated-installation)
-- [_CMS2026_UITK_Framework v0.2.3+](https://www.nexusmods.com/carmechanicsimulator2026/mods/5)
+- [_CMS2026_UITK_Framework **v0.4.1+**](https://www.nexusmods.com/carmechanicsimulator2026/mods/5)
 
 ---
 
-## Setup
+## Scrap Salvage
 
-### Step 1 — Buy the items from the shop
+- Every part from your **inventory** is a card with picture, condition and scrap value.
+- Select cards (or **Select all** / **Select junk**), filter All / Junk / Good, press **SCRAP**.
+- Junk parts always give scrap, good parts give more and ask for a second click.
+- Scrapping gives game XP.
 
-Go to the in-game shop and purchase one or both:
+## Repair Table
 
-| Item | Function |
-|------|----------|
-| **Bucket of Water** | Opens the wash panel |
-| **Spray Paint Can** | Opens the paint panel |
+- Repairs any inventory part that is not junk (mechanical and body parts). Junk (below 20%) can only be scrapped.
+- Costs scrap; more damage costs more. Success = 100%, failure = the part becomes junk.
+- **QUICK REPAIR**: all selected parts at once with the starting chance (50% plus perks), no XP.
+- **TUNE-UP**: stop the needle on the bar for each part.
+  - Green center (PERFECT): +5 to 15% repair chance, +3 XP
+  - Orange edge (GOOD): +1 to 5% repair chance, +1 XP
+  - Elsewhere (MISS): nothing
+  - Worse parts need more hits (2 to 4). All PERFECT = guaranteed repair. A streak of successful repairs gives bonus XP.
 
-### Step 2 — Place them near your car
+### Perks
 
-Put the decoration down anywhere within **5 metres** of the car you want to work on.
+One perk point per game level. 17 perks in three branches plus two capstones:
 
-### Step 3 — Press E
+| Branch | Focus |
+|---|---|
+| **Thrift** | Cheaper repairs, scrap back on failure, more scrap from junk, Safety Net, Master Mechanic |
+| **Precision** | Repair chance, Second Opinion (a failed roll is rolled once more) |
+| **Technique** | Tune-up: more XP, wider zones, slower needle, Second Chance, fewer hits |
+| **Capstones** | Garage Manager (free repairs sometimes), Junk Whisperer (double scrap from junk) |
 
-Walk up to the item and press **E**. A panel will appear.
+Perks are saved per save slot in `Mods/TheBucket/Profiles/` and can be reset for free.
 
----
+## Bulk shopping list
 
-## Wash Panel
+In any game shop press **1**: every part from your shopping list that the current shop page sells goes into the cart, in the missing amount. Works in the engine shop for the selected engine. Parts already in another shop's cart are not added twice. Tires, rims and plates still need to be added by hand.
 
-- Opens when you press **E** on the **Bucket of Water**
-- Click **Wash (free)** — removes all dirt, dust, and grime instantly
-- No cost
+## Wash and paint
 
-## Paint Panel
+Buy **Bucket 2** (bucket of water) or **Spray Paint** in the Decorations and Tools shop, place it within 5 metres of the car and press **E** on it.
 
-- Opens when you press **E** on the **Spray Paint Can**
-- Click any colour swatch to **preview** it live on the car
-- Close the panel without confirming → colour reverts after **5 seconds**
-- Click **PAINT (-1000$)** to confirm and permanently apply the colour
+- **Wash (free)**: removes all dirt and dust.
+- **Paint (1000$)**: factory palette colours with live preview; closing without confirming reverts the colour after 5 seconds.
+
+## Body Shop unlocker
+
+Parts marked "Available only as a used part" become available as new whenever you open the Body Shop for a car, also when you switch cars.
 
 ---
 
 ## Installation
 
-**Step 1 — Install MelonLoader**  
-Download and install [MelonLoader v0.7.2](https://melonwiki.xyz/#/?id=automated-installation) for your game.
+1. Install [MelonLoader v0.7.2](https://melonwiki.xyz/#/?id=automated-installation).
+2. Put [_CMS2026_UITK_Framework v0.4.1+](https://www.nexusmods.com/carmechanicsimulator2026/mods/5) into `Mods/`.
+3. Put `TheBucket.dll` into `Mods/`.
 
-**Step 2 — Install UITK Framework** *(required)*  
-Download [_CMS2026_UITK_Framework v0.2.3+](https://www.nexusmods.com/carmechanicsimulator2026/mods/5) and place the DLL in your `Mods/` folder.
-
-**Step 3 — Install TheBucket**  
-Place `TheBucket.dll` in your `Mods/` folder.
-
+Updating from 1.x: replace the DLL.
 
 ## Known Limitations
 
-- Works only in the **garage scene**
-- Car must be within **5 metres** of the item
-- Colours are limited to the car's factory palette — custom RGB not supported
-- Paint cost (1,000$) is non-refundable
-
----
-
-## Notes
-
-This mod was built specifically for the demo. The full release already includes a wash station and paint booth natively — **this mod will not be updated once the full game is out**. Version 1.0.0 is the final release.
+- Garage only.
+- Scrap and repair use parts in your **inventory**, not in storage. Engines, wheels and other groups must be taken apart first.
+- Bulk buying skips tires, rims and license plates.
+- Wash and paint need the car within 5 metres; colours come from the factory palette only.
 
 ---
 
 ## License
 
-MIT — do whatever you want with it.
+MIT. Do whatever you want with it.
 
----
-
-*Built on [CMS2026 UITK Framework](https://github.com/iBl4St3R/_CMS2026_UITK_Framework) — the community UI library for CMS 2026 mods.*  
+*Built on [CMS2026 UITK Framework](https://github.com/iBl4St3R/_CMS2026_UITK_Framework), the community UI library for CMS mods.*
 *Made by **Blaster***

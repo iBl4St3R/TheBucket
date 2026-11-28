@@ -1,19 +1,20 @@
-[ tu wpisz swoimi słowami, co robimy. do tego czasu agent niczego nie implementuje ]
+Przywrócić część funkcji NPC Garage Managera, którego w 2027 nie ma, żeby inne mody były grywalne: scrapowanie przedmiotów na maszynie Scrap_Table_1 przez nasze menu (złom = szansa na scrap, dobry przedmiot = więcej scrapu). Później stół do naprawiania i moduł masowego kupowania przez listę zakupów. (Słowa użytkownika z rozmowy 2026-11-28, spisane przez agenta.)
 
-## Dla agenta: zanim zaczniesz (przygotowane 2026-11-20)
+## Etapy
 
-Ten plik nie zawiera jeszcze zadania. Przygotowałem tylko wiedzę na start. **Nie zaczynaj portu ani zmian w kodzie, dopóki użytkownik nie wpisze zadania w pierwszej linii.**
+1. **E1 Scrap (działa 2026-11-28; poprawki: podpowiedź w pasku, Select all, XP):** E na `Scrap_Table_1` otwiera panel "Scrap Salvage" z kartami przedmiotów z **ekwipunku gracza** (tylko zwykłe części `Item`, bez grup, narzędzi i tablic). Zaznaczanie kart, filtr All/Junk/Good, "Scrap selected". Projekt: `Docs/Design/scrap.md`. Wiedza: `Docs/Research/Scrap.md`.
+2. **E2 Stół do naprawy (zakodowany 2026-11-28, test G15–G24):** `Repair_Table_1`, Quick repair i minigra Tune-up, perki za poziomy gry. Projekt: `Docs/Design/repair.md`.
+3. **E3 Masowe kupowanie z listy zakupów gry (zakodowane 2026-11-28, test G32–G34):** w otwartym sklepie gry klawisz 1 (podpowiedź w pasku frameworka) dodaje do koszyka wszystkie pozycje listy zakupów, które ten sklep (aktualna strona z filtrem) sprzedaje. Wiedza: `Docs/Research/Shop.md`.
 
-Przeczytaj: `CLAUDE.md`, `Docs/Research/Port2027.md` (2 błędy kompilacji: `CarLoaderOnCar`, `AddMoneyRpc`; nazwy dekoracji do sprawdzenia; pytanie o myjnię i lakiernię), `Docs/BACKLOG.md`.
+## Decyzje użytkownika (2026-11-28)
 
-## Pytania do użytkownika na start
-
-1. **Czy demo 2027 ma działającą myjnię i lakiernię?** Kod gry 2027 zawiera `CarWash` i `PaintShop` (`Port2027.md` pkt 4). Jeśli tak: czy mod nadal ma sens jako całość, czy zostaje tylko Parts Unlocker (albo mycie i lakier jako tania alternatywa w garażu)?
-2. Czy dekoracje Bucket of Water i Spray Paint Can nadal są w sklepie 2027?
-3. Czy Parts Unlocker jest nadal potrzebny (czy w Body Shop 2027 są części "only used")?
-4. Numer wersji po porcie (1.2.0?) i czy zostaje opis "demo only".
-5. Czy zamienić emoji w popupach (🪣 🎨 ❌) na zwykły tekst (`BACKLOG.md`, znalezisko 1)?
+- Okno gry `ScrapWindow` w demie się nie pokazuje (`Show` zwraca True, okno nieaktywne, użytkownik nic nie widzi): robimy własne okno.
+- Dostęp: E na `Scrap_Table_1`.
+- Ekonomia: wzór gry `GetScrapFromItem` + szansa dla złomu; dobry przedmiot zawsze wartość z premią.
+- Scrapowanie tylko z ekwipunku gracza. Wzór UI: karty GarageOS z BlastCoreOS (`08 Parts/`).
+- E1 poprawki: węższe przyciski + "Select all", podpowiedź "E Use machine" w pasku skrótów frameworka, scrapowanie daje XP gry.
+- E2: tylko `Repair_Table_1` (bez Body_Repair_Tool), naprawia wszystko poza złomem (stan < 20%), natychmiast, tylko z ekwipunku. Porażka = część staje się złomem; perk łagodzi (Safety Net: 10 razy dziennie zostaje 25%). Koszt w scrapie rośnie z uszkodzeniem. 1 perk za poziom gry, dwie gałęzie (koszt, szansa). Minigra: wolna ręka agenta, użytkownik oceni.
 
 ## Wynik
 
-(pusto)
+E1 działa (G6, G8 ✔). E2 zakodowany, czeka na test G15–G24.
