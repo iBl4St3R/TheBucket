@@ -40,7 +40,7 @@ namespace TheBucket
         private const float ViewH = H - Ui.TitleH - ViewY;
         private const float BarX = 60f, BarY = 170f, BarW = W - 120f, BarH = 40f;
 
-        private enum Tab { Repair, Perks }
+        private enum Tab { Repair, Perks, Options }
         private enum Phase { Idle, Aiming, Rolling, Result }
 
         private static MelonLogger.Instance Log => Melon<TheBucketPlugin>.Logger;
@@ -49,7 +49,9 @@ namespace TheBucket
         private bool _isVisible;
         private IntPtr _tabRepairBtn, _tabPerksBtn;
         private UILabelHandle _scrapLbl, _levelLbl;
-        private object _repairView, _perksView, _gameView;
+        private object _repairView, _perksView, _gameView, _optionsView;
+        private object _optionsList;
+        private UILabelHandle _optionsNoticeLbl, _helpRuleLbl;
 
         // Repair
         private PartGrid _grid;
@@ -95,11 +97,14 @@ namespace TheBucket
             _repairView = Ui.Box(win, 0f, ViewY, W, ViewH, Ui.Clear);
             _perksView = Ui.Box(win, 0f, ViewY, W, ViewH, Ui.Clear);
             _gameView = Ui.Box(win, 0f, ViewY, W, ViewH, Ui.Clear);
+            _optionsView = Ui.Box(win, 0f, ViewY, W, ViewH, Ui.Clear);
             BuildRepairView();
             BuildPerksView();
             BuildGameView();
+            BuildOptionsView();
             Ui.Show(_perksView, false);
             Ui.Show(_gameView, false);
+            Ui.Show(_optionsView, false);
             _isVisible = false;
         }
 
@@ -108,9 +113,9 @@ namespace TheBucket
             var v = _repairView;
             _grid = new PartGrid(_panel, v, 0f, 0f, W, Cols, Rows, CardW, CardH)
             {
-                InfoLine = c => c.Junk ? ("Junk: scrap only", Ui.JunkText) : c.Condition >= 99.5f ? ("Perfect condition", Ui.TextDim) : ($"{RepairCost(c)} scrap, from {Chance(c)}%", Ui.ScrapColor),
-                CanSelect = c => !c.Junk && c.Condition < 99.5f,
-                OnBlockedClick = c => { _notice = c.Junk ? "Junk parts cannot be repaired. Scrap them on the Scrap Salvage machine." : "This part is already in perfect condition."; UpdateFooter(); },
+                InfoLine = c => c.Junk ? ("Junk: scrap only", Ui.JunkText) : c.Condition >= 99.5f ? ("Perfect condition", Ui.TextDim) : AtLimit(c) ? ($"At repair limit ({RepairLimit.MinPercent}%+)", Ui.TextDim) : ($"{RepairCost(c)} scrap, from {Chance(c)}%", Ui.ScrapColor),
+                CanSelect = c => !c.Junk && !AtLimit(c),
+                OnBlockedClick = c => { _notice = c.Junk ? "Junk parts cannot be repaired. Scrap them on the Scrap Salvage machine." : c.Condition >= 99.5f ? "This part is already in perfect condition." : $"This part is already at the repair limit ({RepairLimit.MinPercent}% or more). Change it in Perks, Options."; UpdateFooter(); },
                 EmptyText = "Your inventory has no parts. Carry parts in your inventory to repair them here.",
                 OnChanged = UpdateFooter,
             };
@@ -136,9 +141,60 @@ namespace TheBucket
             var v = _perksView;
             _perksInfoLbl = Ui.Label(_panel, v, "", GridX, 0f, W - 2f * GridX, 24f, 13, Ui.Text);
             _perksList = Ui.Box(v, 0f, 28f, W, 480f, Ui.Clear);
-            _perksNoticeLbl = Ui.Label(_panel, v, "", GridX, FooterY, W - 2f * GridX - 150f, 32f, 12, Ui.TextDim, wrap: true);
+            _perksNoticeLbl = Ui.Label(_panel, v, "", GridX, FooterY, W - 2f * GridX - 246f, 32f, 12, Ui.TextDim, wrap: true);
+            // Maly przycisk opcji obok resetu perkow (uzytkownik 2026-11-30)
+            Ui.Button(_panel, v, "Options", W - GridX - 130f - 6f - 90f, FooterY, 90f, 32f, () => SwitchTab(Tab.Options), false);
             Ui.Button(_panel, v, "Reset perks", W - GridX - 130f, FooterY, 130f, 32f, () => { Perks.ResetAll(); _perksNoticeLbl.SetText("All perk points returned."); RebuildPerks(); UpdateHeader(); }, false);
         }
+
+        private void BuildOptionsView()
+        {
+            var v = _optionsView;
+            Ui.Label(_panel, v, "REPAIR LIMIT", GridX, 0f, W - 2f * GridX, 24f, 14, Ui.Text, bold: true);
+            Ui.Label(_panel, v, "The highest condition the Repair Table can bring a part to. A successful repair rolls a condition in the chosen range and never lowers a part. Saved for all games.", GridX, 26f, W - 2f * GridX, 40f, 12, Ui.TextDim, wrap: true);
+            _optionsList = Ui.Box(v, 0f, 74f, W, 300f, Ui.Clear);
+            _optionsNoticeLbl = Ui.Label(_panel, v, "", GridX, FooterY, W - 2f * GridX - 150f, 32f, 12, Ui.TextDim, wrap: true);
+            Ui.Button(_panel, v, "< Perks", W - GridX - 130f, FooterY, 130f, 32f, () => SwitchTab(Tab.Perks), false);
+        }
+
+        private void RebuildOptions()
+        {
+            Ui.ClearChildren(_optionsList);
+            const float BoxW = 440f, BoxH = 56f, Gap = 8f;
+            float x = GridX;
+            var cur = RepairLimit.Current;
+            for (int i = 0; i < RepairLimit.All.Length; i++)
+            {
+                var l = RepairLimit.All[i];
+                bool on = l == cur;
+                Color bg = on ? Ui.AccentDark : Ui.SurfaceRaised;
+                var box = Ui.Box(_optionsList, x, i * (BoxH + Gap), BoxW, BoxH, bg, on ? Ui.Accent : Ui.Border, 6f);
+                var ptr = UIRuntime.GetPtr(box);
+                if (!on) _panel.WireHover(ptr, bg, Ui.SurfaceHover, Ui.SurfacePress);
+                _panel.WireClick(ptr, () => OnLimitClick(l));
+                string title = l == RepairLimitLevel.Full ? "100%  (default)" : $"{RepairLimit.Name(l)}:  {RepairLimit.Range(l)}";
+                string desc = l == RepairLimitLevel.Full ? "Repaired parts are like new." : $"Repaired parts end up between {RepairLimit.Range(l)}.";
+                Ui.PickIgnore(Ui.VE(Ui.Label(_panel, box, title, 12f, 4f, BoxW - 110f, 24f, 14, Ui.Text, bold: true)));
+                Ui.PickIgnore(Ui.VE(Ui.Label(_panel, box, on ? "Selected" : "Select", BoxW - 104f, 4f, 92f, 24f, 11, on ? Ui.Accent : Ui.TextDim, bold: true, align: TextAnchor.MiddleRight)));
+                Ui.PickIgnore(Ui.VE(Ui.Label(_panel, box, desc, 12f, 28f, BoxW - 24f, 22f, 11, Ui.TextDim)));
+            }
+        }
+
+        private void OnLimitClick(RepairLimitLevel l)
+        {
+            RepairLimit.Current = l;
+            _optionsNoticeLbl.SetText($"Repair limit: {RepairLimit.Name(l)} ({RepairLimit.Range(l)}).");
+            UpdateHelpRule();
+            RebuildOptions();
+        }
+
+        private void UpdateHelpRule()
+        {
+            _helpRuleLbl?.SetText($"After the last hit the repair is rolled with the chance shown on the right. All PERFECT = guaranteed repair. Repaired = {RepairLimit.Range(RepairLimit.Current)}, failed = junk.");
+        }
+
+        // Czesc na dolnej granicy limitu lub wyzej: naprawa moglaby nic nie dac, wiec jest zablokowana (uzytkownik 2026-11-30)
+        private static bool AtLimit(PartCard c) => c.Condition >= RepairLimit.MinPercent - 0.5f;
 
         private void BuildGameView()
         {
@@ -168,7 +224,8 @@ namespace TheBucket
             Ui.Label(_panel, help, $"GREEN center = PERFECT: +{PerfectMin} to {PerfectMax}% repair chance (random), +{XpPerPerfect} XP", 14f, 56f, 700f, 20f, 13, Ui.Accent, bold: true);
             Ui.Label(_panel, help, $"ORANGE edge = GOOD: +{GoodMin} to {GoodMax}% repair chance (random), +{XpPerGood} XP", 14f, 78f, 700f, 20f, 13, Ui.Warning, bold: true);
             Ui.Label(_panel, help, "Anywhere else = MISS: nothing.", 14f, 100f, 700f, 20f, 13, Ui.Danger, bold: true);
-            Ui.Label(_panel, help, "After the last hit the repair is rolled with the chance shown on the right. All PERFECT = guaranteed repair. Repaired = 100%, failed = junk.", 14f, 122f, W - 2f * GridX - 150f, 20f, 12, Ui.TextDim);
+            _helpRuleLbl = Ui.Label(_panel, help, "", 14f, 122f, W - 2f * GridX - 150f, 20f, 12, Ui.TextDim);
+            UpdateHelpRule();
             _gRunLbl = Ui.Label(_panel, v, "", GridX, 500f, W - 2f * GridX, 26f, 14, Ui.Text, align: TextAnchor.MiddleCenter);
             // Stopka: w trakcie celowania Cancel; po wyniku czesc zostaje na ekranie do kliku (uzytkownik 2026-11-28: wynik znikal za szybko)
             _cancelBtn = Ui.Button(_panel, v, "Cancel", W - GridX - 140f, FooterY, 140f, 32f, () => FinishRun("Tune-up cancelled."), false);
@@ -204,10 +261,12 @@ namespace TheBucket
             if (_phase != Phase.Idle) return; // w trakcie minigry zakladki nieaktywne
             Ui.Show(_repairView, t == Tab.Repair);
             Ui.Show(_perksView, t == Tab.Perks);
+            Ui.Show(_optionsView, t == Tab.Options);
             Ui.Show(_gameView, false);
             Ui.SetButtonBg(_tabRepairBtn, t == Tab.Repair ? Ui.AccentDark : Ui.SurfaceRaised);
-            Ui.SetButtonBg(_tabPerksBtn, t == Tab.Perks ? Ui.AccentDark : Ui.SurfaceRaised);
+            Ui.SetButtonBg(_tabPerksBtn, t != Tab.Repair ? Ui.AccentDark : Ui.SurfaceRaised); // Options to podstrona Perks
             if (t == Tab.Perks) { _perksNoticeLbl.SetText(""); RebuildPerks(); }
+            else if (t == Tab.Options) { _optionsNoticeLbl.SetText(""); RebuildOptions(); }
             else Reload(); // karty z aktualnymi kosztami i szansami po zmianie perkow
             UpdateHeader();
         }
@@ -235,7 +294,8 @@ namespace TheBucket
             int gameCost;
             try { gameCost = Il2CppCMS.Core.MiniGames.ScrapRepairMiniGameHelper.GetCostToRepairItem(c.Item); }
             catch { gameCost = 2; }
-            float missing = Mathf.Clamp(100f - c.Condition, 0f, 100f);
+            // Brakujacy stan liczony do gornej granicy naprawy (nizszy limit = taniej)
+            float missing = Mathf.Clamp(RepairLimit.MaxPercent - c.Condition, 0f, 100f);
             return Math.Max(1, Mathf.CeilToInt(Math.Max(1, gameCost) * missing / 50f * Perks.RepairCostMult));
         }
 
@@ -296,8 +356,16 @@ namespace TheBucket
             float before = c.Condition;
             if (ok)
             {
-                c.Item.Condition = RepairedCondition;
-                outcome = reroll ? "repaired on Second Opinion" : "repaired";
+                // Stan z przedzialu limitu (Options), nigdy nizej niz byl.
+                // Karoseria: gra pokazuje min(Condition, 1 - Dent/255), wiec ustawiamy tez wgniecenie.
+                int target = RepairLimit.Roll(_rng);
+                if (target > before)
+                {
+                    float t = target / 100f;
+                    c.Item.Condition = target >= 100 ? RepairedCondition : (byte)Mathf.RoundToInt(255f * t);
+                    c.Item.Dent = (byte)Math.Min((int)c.Item.Dent, Mathf.RoundToInt(255f * (1f - t)));
+                }
+                outcome = (reroll ? "repaired on Second Opinion" : "repaired") + (target < 100 ? $", limit {RepairLimit.Name(RepairLimit.Current)} rolled {target}%" : "");
             }
             else
             {

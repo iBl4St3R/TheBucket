@@ -57,3 +57,15 @@ Następny numer: **G38**
 
 
 - **G37** Pasek frameworka: patrzysz na wiadro (`Bucket_1_With_Water`) = "E Wash car", na puszkę (`Spray_Paint`) = "E Paint car", na maszyny = "E Use machine"; po odwróceniu wzroku i przy otwartym panelu znika. UA:
+
+## Poprawka karoserii (2026-11-30)
+
+- **G38** Repair Table: część karoserii (drzwi, maska, błotnik, zderzak, klapa) po udanej naprawie (Quick albo Tune-up) ma 100% na karcie i w ekwipunku gry; log `[TheBucket] Repair (...): ... 39% -> 100%`. Wcześniej było `39% -> 39%`, bo zostawało wgniecenie (`Dent`). UA:
+- **G39** Z Simple Console: w `help` jest `addscrap`; `addscrap` dodaje 100 scrapu, `addscrap 25` dodaje 25, `addscrap -1000` schodzi najwyżej do 0, `addscrap abc` pokazuje "Usage". Konsola wypisuje "Scrap: A -> B", log `[TheBucket] Cheat addscrap`. Bez konsoli mod działa normalnie (brak błędów w `Latest.log`). UA:
+
+## Limit naprawy i umiejętności demo (2026-11-30)
+
+- **G40** Repair Table, zakładka Perks: na dole mały przycisk "Options" obok "Reset perks"; otwiera listę 4 poziomów (100% default, Easy 90 to 100%, Medium 80 to 90%, Hard 70 to 80%), wybrany podświetlony, "< Perks" wraca. Wybór zostaje po zamknięciu panelu i po restarcie gry (`UserData/MelonPreferences.cfg`, `[TheBucket] RepairLimit`). UA:
+- **G41** Przy Medium: udana naprawa daje stan 80 do 90% (karta i ekwipunek gry, także karoseria), log `... repaired, limit Medium rolled N%`; części z 80% i więcej (dolna granica) mają "At repair limit (80%+)" i nie da się ich zaznaczyć; tak samo Easy od 90%, Hard od 70%; koszt niższy niż przy 100%; ramka "HOW TUNE-UP WORKS" pokazuje "Repaired = 80 to 90%". Powrót na 100% przywraca stare zachowanie. UA:
+- **G42** Log po wejściu do garażu: `[TheBucket] Skills: 2 skill(s) unlocked for the demo`. W oknie umiejętności gry First Glance i Visual Inspection nie są zablokowane i da się je kupić za punkty. UA:
+- **G43** First Glance (1 poziom = 5%): po podejściu do auta część jego części jest od razu sprawdzona. Visual Inspection: sprawdzanie części szybsze. Czy efekty działają w demie? Po zapisie i wczytaniu poziomy zostają. UA:

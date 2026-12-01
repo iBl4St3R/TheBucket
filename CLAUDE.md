@@ -18,6 +18,9 @@ Mod do gry **Car Mechanic Simulator 2027** (Demo; Unity 6000.3, **IL2CPP**, Melo
 | `ShopBulk.cs` | E3: klawisz 1 w otwartym sklepie gry dodaje do koszyka pozycje listy zakupów sprzedawane na tej stronie; `HintBar` (wspólny pasek podpowiedzi frameworka). `Docs/Research/Shop.md`. |
 | `TheBucketUi.cs` | Wspólne UI paneli maszyn (`Ui`, styl GarageOS), `PartCard`/`PlayerParts` (ekwipunek, XP), siatka kart `PartGrid`. Wiedza o API: `Docs/Research/Scrap.md`. |
 | `PartsUnlocker.cs` (5 KB) | Patch dostępności części (`PartProperty.Availability`: `OnlyUsed` → `Always`) przy otwarciu Body Shop. |
+| `SkillsUnlocker.cs` | Odblokowanie w demie umiejętności First Glance i Visual Inspection (`availableInDemo` w pamięci). `Docs/Research/Skills.md`. |
+| `RepairLimit.cs` | Górna granica naprawy stołu (Options w Repair Table), zapis w MelonPreferences. |
+| `ConsoleBridge.cs` | Opcjonalna komenda Simple Console `addscrap [N]` (refleksja, bez twardej zależności). |
 | `Scripts/` | Skrypty REPL (wyłączone z kompilacji) i narzędzia `_build_check.sh`, `_check.sh`. |
 | `Docs/Research/Port2027.md` | **Co się zmieniło w API gry 2027** (wynik kompilacji, zamienniki, pytania). Zacznij od tego. |
 | `Docs/Design/architecture.md` | Przepływ i zasady działania. |
@@ -78,7 +81,7 @@ Gra jest dostępna przez lokalny port konsoli: sam wysyłasz komendy i skrypty R
 | Stan gry | `bash $G status`: `inGame:true` = garaż, testuj sam. W `mods` musi być `TheBucket` z wersją z `MelonInfo` (brak = mod odrzucony albo stary DLL, sprawdź `Latest.log`). |
 | Skrypt REPL | `bash $G eval C:/Users/usmat/source/repos/TheBucket/Scripts/<nazwa>.cs` (najpierw `bash Scripts/_check.sh Scripts/<nazwa>.cs`) |
 | Krótki kod | `bash $G evals 'Print(Time.timeScale.ToString());'` |
-| Komenda konsoli | `bash $G cmd "help"` (TheBucket nie rejestruje własnych komend) |
+| Komenda konsoli | `bash $G cmd "help"` (TheBucket rejestruje opcjonalnie `addscrap [N]`, `ConsoleBridge.cs`) |
 | Log konsoli | `bash $G log <logCursor>`: efekty asynchroniczne (korutyny, zapis) |
 
 - Odpowiedź `ok:false` = treść w `errors` (błąd kompilacji z numerem linii skryptu, wyjątek). Timeout 30 s: "did not pick up" = nic się nie wykonało, "still running" = wynik w `log`.

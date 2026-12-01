@@ -62,6 +62,8 @@ namespace TheBucket
             _repairPanel = new RepairPanel();
             _repairPanel.Build();
             Perks.OnSceneReset();
+            ConsoleBridge.TryRegister();   // opcjonalnie: komenda addscrap, gdy jest Simple Console
+            SkillsUnlocker.OnSceneReset(); // First Glance i Visual Inspection w demie
 
             // ── NOWE: reset unlockera przy kazdym wejsciu do garazu ──
             _partsUnlocker ??= new PartsUnlocker();
@@ -80,6 +82,7 @@ namespace TheBucket
             {
                 UpdateMachineHint();
                 _shopBulk?.Tick(); // E3: klawisz 1 w otwartym sklepie gry
+                SkillsUnlocker.Tick();
             }
 
             if (Input.GetKeyDown(KeyCode.Escape))
