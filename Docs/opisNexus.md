@@ -1,4 +1,4 @@
-[center][img]https://img.shields.io/badge/Version-2.0.0-blue?style=for-the-badge[/img]  [img]https://img.shields.io/badge/License-MIT-green?style=for-the-badge[/img] [url=https://github.com/iBl4St3R/TheBucket][img]https://img.shields.io/badge/GitHub-Source%20Code-181717?style=for-the-badge&logo=github[/img][/url] [/center]
+[center][img]https://img.shields.io/badge/Version-2.1.0-blue?style=for-the-badge[/img]  [img]https://img.shields.io/badge/License-MIT-green?style=for-the-badge[/img] [url=https://github.com/iBl4St3R/TheBucket][img]https://img.shields.io/badge/GitHub-Source%20Code-181717?style=for-the-badge&logo=github[/img][/url] [/center]
 
 [center][size=6][b]TheBucket[/b][/size]
 [color=#2266cc][i]Scrap, repair, wash, repaint and buy your shopping list in one go[/i][/color]

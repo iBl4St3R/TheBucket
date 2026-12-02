@@ -4,7 +4,7 @@
 
 ![logo](logo.png)
 
-**Version 2.0.0** · [Changelog](CHANGELOG.md) · MIT
+**Version 2.1.0** · [Changelog](CHANGELOG.md) · MIT
 
 ---
 

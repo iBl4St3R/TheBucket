@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-02)
+
+* Repair Table: new Options page (Perks tab) with a repair limit: 100% (default), Easy 90 to 100%, Medium 80 to 90%, Hard 70 to 80%.
+* Repair Table: lower repair limit means cheaper repairs; parts already at the limit cannot be selected.
+* Repair Table: body parts (doors, hood, fenders, bumpers) now really reach 100% after repair (dents were left before).
+* Skills First Glance and Visual Inspection are unlocked in the demo.
+* Optional Simple Console command addscrap [amount] adds or removes scrap.
+
 ## 2.0.0 (2026-11-29)
 
 Big update for **Car Mechanic Simulator 2027 Demo**. TheBucket now brings back the core Garage Manager services the demo is missing: scrapping, repairing parts and buying your shopping list in one go.

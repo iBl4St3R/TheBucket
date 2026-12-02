@@ -4,6 +4,9 @@
 
 ## Historia wydań
 
+**2.1.0** (2026-12-02, CMS 2027 Demo, framework 0.4.1+)
+- Limit naprawy w Repair Table (Options), pełna naprawa karoserii (wgniecenia), odblokowane First Glance i Visual Inspection, komenda `addscrap`.
+
 **2.0.0** (Nexus, 2026-11-29, CMS 2027 Demo, framework 0.4.1+; pełny changelog: `CHANGELOG.md`, opis: `Docs/opisNexus.md`, zdjęcia: `Docs/zdjeciaDoOpisu/`)
 - Port na 2027, Scrap Salvage, Repair Table (Quick repair, Tune-up, 17 perków), masowe kupowanie z listy (klawisz 1), podpowiedzi w pasku frameworka, Parts Unlocker odświeża stronę, teksty bez emoji, płatność za lakier bezpieczna.
 
