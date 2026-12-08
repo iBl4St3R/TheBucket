@@ -7,7 +7,8 @@ namespace TheBucket
 {
     // ════════════════════════════════════════════════════════════════
     //  PARTS UNLOCKER: odblokowuje "Available only as a used part".
-    //  Patchuje PartProperty.Availability (OnlyUsed -> Always) dla czesci aktualnej strony sklepu
+    //  Patchuje PartProperty.Availability (OnlyUsed -> Always) dla wszystkich czesci Body Shop
+    //  (jeden przebieg po GameInventory.PartPropertyList, ShopName "BodyShop" albo "BodyTuningShop")
     //  przy otwarciu strony ORAZ przy zmianie sklepu albo filtra (inne auto w Body Shop), potem
     //  przerysowuje karty (PartsPage.UpdateItems). Wczesniej karty zostawaly "unavailable" do
     //  ponownego otwarcia sklepu, choc dalo sie je kupic (uzytkownik 2026-11-28, potwierdzone w grze).
@@ -80,24 +81,23 @@ namespace TheBucket
         {
             try
             {
-                var provider = _page.ItemProvider;
-                var filter = _page.ShopFilter;
                 var shop = _page.ShopType;
-                if (provider == null || filter == null) return; // bez filtra (auto / silnik) nie ruszamy calego katalogu
+                if (shop != Il2CppCMS.UI.Logic.ShopType.Body) return; // Parts Unlocker dotyczy tylko Body Shop (readme, opis Nexus)
+                var ppl = Il2CppCMS.Core.GameInventory.Instance?.PartPropertyList;
+                if (ppl == null) return;
 
+                // Jeden przebieg po katalogu (~18 ms przy 27 tys. wpisow) zamiast 16 x ItemProvider.GetItems
+                // (kazde ~450 ms przy duzym katalogu z ImportAnyCar = zawieszenie ~7 s przy kazdym wejsciu).
+                // Odblokowuje od razu czesci Body Shop wszystkich aut; kolejne wejscia znajda 0 i nie przerysowuja strony.
                 int changed = 0;
-                for (byte category = 0; category < 16; category++)
+                foreach (var kv in ppl)
                 {
-                    var items = provider.GetItems("", shop, category, filter);
-                    if (items == null || items.Count == 0) continue;
-                    foreach (var si in items)
+                    var pp = kv.Value;
+                    // Body Shop pokazuje czesci z ShopName "BodyShop" i "BodyTuningShop" (probe_unlock.cs, 2026-12-08)
+                    if (pp != null && (pp.ShopName == "BodyShop" || pp.ShopName == "BodyTuningShop") && pp.Availability == Il2Cpp.PartAvailability.OnlyUsed)
                     {
-                        var pp = si?.TryCast<Il2Cpp.PartProperty>();
-                        if (pp != null && pp.Availability == Il2Cpp.PartAvailability.OnlyUsed)
-                        {
-                            pp.Availability = Il2Cpp.PartAvailability.Always; // tylko w pamieci, nigdy odwrotnie (zasada 5)
-                            changed++;
-                        }
+                        pp.Availability = Il2Cpp.PartAvailability.Always; // tylko w pamieci, nigdy odwrotnie (zasada 5)
+                        changed++;
                     }
                 }
 

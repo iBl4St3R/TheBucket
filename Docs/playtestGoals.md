@@ -8,7 +8,7 @@
 - Goal działa: usuń go, wniosek do `Docs/Design/` albo `Docs/Research/`. Nie działa: poprawka z nowym goalem albo wpis w `Docs/BACKLOG.md`. Brak danych: zostaje.
 - Przed testem: zamknij grę, zbuduj w VS (DLL kopiuje się sam), uruchom grę.
 
-Następny numer: **G38**
+Następny numer: **G46**
 
 
 ## E1 Scrap (2026-11-28)

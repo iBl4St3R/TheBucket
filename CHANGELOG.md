@@ -7,6 +7,9 @@
 * Repair Table: body parts (doors, hood, fenders, bumpers) now really reach 100% after repair (dents were left before).
 * Skills First Glance and Visual Inspection are unlocked in the demo.
 * Optional Simple Console command addscrap [amount] adds or removes scrap.
+* Body Shop unlocker no longer freezes the game for several seconds when opening the Body Shop with many modded cars installed (one quick pass over the parts catalog instead of repeated shop queries).
+* Body Shop unlocker now also unlocks body tuning parts, so all "Available only as a used part" parts in the Body Shop can be bought new.
+* Body Shop unlocker unlocks the parts of all cars at once on the first Body Shop visit, later visits are instant.
 
 ## 2.0.0 (2026-11-29)
 

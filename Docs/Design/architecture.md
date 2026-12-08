@@ -9,7 +9,7 @@
    - zawiera `Bucket_1_With_Water` → najbliższe auto w 5 m → `WashPanel.OpenFor(car)`;
    - zawiera `Spray_Paint` → najbliższe auto w 5 m → `PaintPanel.OpenFor(car)`;
    - brak auta → popup "No car nearby".
-3. `PartsUnlocker.Tick`: gdy otwarta strona części (`PartsPage`) dla auta, przestawia `PartProperty.Availability` z `OnlyUsed` na `Always`.
+3. `PartsUnlocker.Tick`: przy otwarciu Body Shop (albo zmianie auta lub filtra) jeden przebieg po `GameInventory.PartPropertyList`: części z `ShopName` `BodyShop` i `BodyTuningShop` przechodzą z `OnlyUsed` na `Always`; strona przerysowuje się tylko, gdy coś się zmieniło.
 
 ## Zasady działania (z opisu na Nexusie)
 
@@ -17,7 +17,7 @@
 - Auto w promieniu 5 m od przedmiotu.
 - Mycie darmowe: usuwa brud, kurz.
 - Lakier tylko z fabrycznej palety auta (bez własnego RGB). Klik w próbkę = podgląd na żywo. Zamknięcie bez potwierdzenia = powrót koloru po 5 s. "PAINT (-1000$)" pobiera opłatę od razu, bez zwrotu.
-- Parts Unlocker działa automatycznie, dla każdego auta, którego sklep gracz otworzy.
+- Parts Unlocker działa automatycznie: pierwsze wejście w Body Shop po wczytaniu garażu odblokowuje części wszystkich aut naraz (jeden log `Unlocked N part(s)`), kolejne nic nie zmieniają. **Nie wołać `ItemProvider.GetItems` w pętli:** każde wywołanie przegląda cały katalog (~450 ms przy 27 tys. wpisów z ImportAnyCar); 16 takich wywołań zawieszało grę na ~7 s (naprawione i potwierdzone w grze 2026-12-08).
 
 ## Zależności
 

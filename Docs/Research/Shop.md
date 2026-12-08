@@ -25,3 +25,10 @@
 - Kod: `ShopBulk.cs` (E3). Opony, felgi i tablice (`ShopListTire/Rim/LicensePlate`) pomijane: wymagają `ShopCartTire/Rim/LicensePlate` z rozmiarami (? do zbadania).
 - ✔ **`IShopListItem.InCart` jest niewiarygodny** (2026-11-28, log G33 + `probe_shop.cs`): po dodaniu przez `AddToCart` + `UpdateItems` zostaje 0 dla większości pozycji, a stary wpis z `BuyLogic` zostawił 1 (zapisany w save gracza), choć w koszyku były 2. `ShopBulk` liczy brakującą ilość z `cartItems` **wszystkich sklepów** (koszyk jest osobny na sklep: te same części dodane w sklepie silników i w Main dublowały się) i ustawia `InCart` (setter jest) na to, co naprawdę jest w koszykach.
 - ✔ **Odświeżenie kart strony sklepu:** `PartsPage.UpdateItems()` przerysowuje siatkę z aktualnymi danymi (2026-11-28: po zmianie `PartProperty.Availability` karty Body Shop przestały pokazywać "unavailable" od razu). `PartsUnlocker` patchuje przy otwarciu strony i przy zmianie `ShopType` / `ShopFilter` (inne auto), potem woła `UpdateItems()`.
+
+## Body Shop a ShopName części (2026-12-08, `Scripts/probe_unlock.cs`)
+
+- `ItemProvider.GetItems` zwraca te same obiekty `PartProperty` co `GameInventory.Instance.PartPropertyList` (zmiana w słowniku = zmiana na karcie).
+- Strona Body Shop pokazuje części z `ShopName` **`"BodyShop"` i `"BodyTuningShop"`**. W katalogu `OnlyUsed` mają tylko `BodyTuningShop` (673 z 673; z ImportAnyCar), `BodyShop` 0 z 23 028.
+- Inne wartości `ShopName`: `MainShop`, `EngineShop`, `InteriorShop`, `RimsShop`, `TireShop`, `ElectronicsShop` (żadna część `OnlyUsed`).
+- `GetItems` przegląda cały katalog: ok. 450 ms na wywołanie przy 27 tys. wpisów, a przebieg po słowniku zajmuje ok. 18 ms. Parts Unlocker używa przebiegu.
