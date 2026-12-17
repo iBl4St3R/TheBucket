@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(TheBucket.TheBucketPlugin), "TheBucket", "2.1.0", "iBlaster")]
+[assembly: MelonInfo(typeof(TheBucket.TheBucketPlugin), "TheBucket", "2.1.1", "iBlaster")]
 [assembly: MelonGame("Red Dot Games", "Car Mechanic Simulator 2027 Demo")]
 [assembly: MelonGame("Red Dot Games", "Car Mechanic Simulator 2027")]
 

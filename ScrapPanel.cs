@@ -15,6 +15,7 @@ namespace TheBucket
     {
         private const string ID = "Scrap Salvage";
         private const float ConfirmSeconds = 5f;
+        private const float ConfirmLockSeconds = 1f; // CONFIRM nie reaguje przez chwile po uzbrojeniu: podwojny klik SCRAP nie scrapuje dobrych czesci (bug 2026-12-17)
         private const int XpPerPart = 2, XpPerScrap = 1; // scrapu jest 2x wiecej niz przed 2026-11-28, wiec XP za scrap o polowe nizsze
 
         private const float W = 980f, H = 660f, GridX = 20f, GridY = 50f;
@@ -139,9 +140,11 @@ namespace TheBucket
             _grid.Refilter();
         }
 
+        // Zastepuje zaznaczenie samym zlomem (wczesniej dokladalo do "Select all" i scrapowalo wszystko, bug 2026-12-17)
         private void SelectJunk()
         {
             _notice = _grid.Visible.Any(c => c.Junk) ? null : "No junk parts here";
+            _grid.Selected.Clear();
             _grid.SelectWhere(c => c.Junk);
         }
 
@@ -167,6 +170,7 @@ namespace TheBucket
         {
             if (_grid.Selected.Count == 0) { _notice = "Select parts to scrap first"; UpdateFooter(); return; }
             bool hasGood = _grid.Selected.Any(c => !c.Junk);
+            if (hasGood && _armTimer > ConfirmSeconds - ConfirmLockSeconds) return; // swiezo uzbrojony: drugi klik podwojnego klikniecia
             if (hasGood && _armTimer <= 0f)
             {
                 _armTimer = ConfirmSeconds;
@@ -177,22 +181,25 @@ namespace TheBucket
             }
             var targets = _grid.Selected.ToList();
             Disarm();
-            DoScrap(targets);
+            DoScrap(targets, hasGood);
         }
 
-        private void DoScrap(List<PartCard> targets)
+        // goodConfirmed = gracz potwierdzil dobre czesci; bez tego dobra sztuka (tez zlom, ktory w miedzyczasie przestal nim byc) zostaje
+        private void DoScrap(List<PartCard> targets, bool goodConfirmed)
         {
             var inv = PlayerParts.FindInventory();
             if (inv == null) { _notice = "Inventory not found"; UpdateFooter(); return; }
 
             int before = PlayerParts.GetScraps();
-            int done = 0, junkDone = 0, doubled = 0, total = 0, missing = 0;
+            int done = 0, junkDone = 0, doubled = 0, total = 0, missing = 0, kept = 0;
             foreach (var card in targets)
             {
                 try
                 {
                     var live = PlayerParts.FindLive(inv, card);
                     if (live == null) { missing++; continue; }
+                    bool liveJunk = live.TryCast<Il2CppCMS.Player.Containers.Item>()?.IsJunk ?? card.Junk;
+                    if (!goodConfirmed && (!card.Junk || !liveJunk)) { kept++; continue; }
                     int reward = RewardFor(card);
                     if (card.Junk)
                     {
@@ -213,10 +220,11 @@ namespace TheBucket
                 catch (Exception ex) { Log.Warning($"[TheBucket] Scrap: AddScraps({total}) failed: {ex.Message}"); }
             }
             int xp = PlayerParts.GiveXp(done * XpPerPart + total * XpPerScrap, "scrap");
-            Log.Msg($"[TheBucket] Scrap: {done} part(s) scrapped (junk {junkDone}, doubled {doubled}), +{total} scrap, before {before}, after {PlayerParts.GetScraps()}, missing {missing}, +{xp} XP");
+            Log.Msg($"[TheBucket] Scrap: {done} part(s) scrapped (junk {junkDone}, good {done - junkDone}, doubled {doubled}), +{total} scrap, before {before}, after {PlayerParts.GetScraps()}, missing {missing}, kept {kept}, +{xp} XP");
 
             string msg = done == 0 ? "Nothing was scrapped." : $"Scrapped {done} part(s): +{total} scrap, +{xp} XP.";
             if (doubled > 0) msg += $" {doubled} junk part(s) gave double.";
+            if (kept > 0) msg += $" {kept} part(s) are not junk and were kept.";
             GameUI.Popup($"<color=#8cccff>{msg}</color>");
             _grid.Unselect();
             Reload();

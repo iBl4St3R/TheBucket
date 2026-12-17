@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1 (2026-12-17)
+
+Fixed: Scrap Salvage could scrap good parts when you only wanted to scrap junk (reported on Nexus, thanks johniq2011). Scrapping only junk did work, but the buttons were confusing: after "Select all", the "Select junk" button kept every part selected, and a quick double click on SCRAP also clicked CONFIRM. Both are fixed now.
+
+* Scrap Salvage: "Select junk" now selects only junk parts. Before, it added junk to the current selection, so after "Select all" it still scrapped every part.
+* Scrap Salvage: CONFIRM ignores clicks for 1 second after it appears, so a quick double click on SCRAP no longer scraps good parts.
+* Scrap Salvage: without CONFIRM only junk parts are scrapped; a part that is no longer junk is kept.
+
 ## 2.1.0 (2026-12-02)
 
 * Repair Table: new Options page (Perks tab) with a repair limit: 100% (default), Easy 90 to 100%, Medium 80 to 90%, Hard 70 to 80%.

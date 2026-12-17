@@ -69,3 +69,8 @@ Następny numer: **G46**
 - **G41** Przy Medium: udana naprawa daje stan 80 do 90% (karta i ekwipunek gry, także karoseria), log `... repaired, limit Medium rolled N%`; części z 80% i więcej (dolna granica) mają "At repair limit (80%+)" i nie da się ich zaznaczyć; tak samo Easy od 90%, Hard od 70%; koszt niższy niż przy 100%; ramka "HOW TUNE-UP WORKS" pokazuje "Repaired = 80 to 90%". Powrót na 100% przywraca stare zachowanie. UA:
 - **G42** Log po wejściu do garażu: `[TheBucket] Skills: 2 skill(s) unlocked for the demo`. W oknie umiejętności gry First Glance i Visual Inspection nie są zablokowane i da się je kupić za punkty. UA:
 - **G43** First Glance (1 poziom = 5%): po podejściu do auta część jego części jest od razu sprawdzona. Visual Inspection: sprawdzanie części szybsze. Czy efekty działają w demie? Po zapisie i wczytaniu poziomy zostają. UA:
+
+## Bug "Junk only removes everything" (2026-12-17, 2.1.1, `Docs/bugs/fixed/`)
+
+- **G47** Scrap Salvage: Select all, potem Select junk: zaznaczony zostaje **tylko złom** (licznik "N selected" = liczba czerwonych kart). SCRAP bez CONFIRM, w ekwipunku zostają wszystkie dobre części; log `[TheBucket] Scrap: ... (junk N, good 0, ...) ... kept 0`. UA: ✔ 2026-12-17 działa
+- **G48** Zaznacz dobrą część i kliknij SCRAP **dwa razy szybko**: przycisk zostaje na CONFIRM, nic nie znika. Po ponad 1 s klik CONFIRM scrapuje (log `good 1`). Po 5 s bez klika wraca SCRAP. UA: ✔ 2026-12-17 działa

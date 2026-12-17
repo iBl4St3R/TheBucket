@@ -22,7 +22,10 @@
 
 - ✔ `Il2CppCMS.Player.Inventory.GetItemsForScrapProduction()`: na próbie oba przedmioty (44% i złom 13%). Wersja z progami: `InventoryHelper.GetItemsForScrapProduction(stacks, float min, float max)`. ? progi domyślne.
 - ✔ `Inventory.GetItemsForRepairTable(bool bodyParts)`: `false` → 1 (most 44%), `true` → 0 (maska złom nie wchodzi). ? czy `IsJunk` wyklucza naprawę.
-- ✔ Inwentarz gracza: `FindObjectOfType<Il2CppCMS.Player.Inventory>(true).ItemsManager`, `TryGetAllItems(StackSearchMode.All, out list)`, typ elementów `Il2CppCMS.Player.Containers.IBaseItem` (nie `Il2CppCMS.Items`), `TryCast<Il2CppCMS.Player.Containers.Item>()`. Usuwanie: `ItemContainerManager.Delete(IBaseItem)` (BlastCoreOS używa `SellItem`; `Delete` ? niesprawdzone).
+- ✔ Inwentarz gracza: `FindObjectOfType<Il2CppCMS.Player.Inventory>(true).ItemsManager`, `TryGetAllItems(StackSearchMode.All, out list)`, typ elementów `Il2CppCMS.Player.Containers.IBaseItem` (nie `Il2CppCMS.Items`), `TryCast<Il2CppCMS.Player.Containers.Item>()`. Usuwanie: `ItemContainerManager.Delete(IBaseItem)` (BlastCoreOS używa `SellItem`).
+
+- ✔ **Stosy są mieszane** (2026-12-17, `Scripts/probe_inv_stacks.cs`): gra trzyma w jednym `ItemStack` sztuki złomowe i dobre tej samej części (np. `cewka_1`: 8%, 1%, 52%, 64%), bez naszej naprawy. `Inventory.TryFindItem(uid, stackUID)` zwraca tę sztukę, a `Inventory.Delete(sztuka)` usuwa tylko ją (stos 4 → 3); pusty stos znika.
+- ✔ `Item.Condition = 255` (naprawa do 100%): `ConditionToShow = 1.0`, `IsJunk = False`, `IsPerfectCondition = True`; 254 = 0.996, nie perfect.
 
 ## Maszyna w garażu
 

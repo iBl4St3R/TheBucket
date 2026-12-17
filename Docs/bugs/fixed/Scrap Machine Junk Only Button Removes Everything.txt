@@ -1,0 +1,30 @@
+
+Bug title
+Status
+Replies
+Version
+Priority
+Last post
+Scrap Machine Junk Only Button Removes Everything
+Manage
+New issue
+0
+TheBucket V2.1.0
+- Version 2.1.0
+Not set
+12:07, 17 Dec 2026
+Avatarjohniq2011
+member
+Moderate
+Report
+Reply
+17 December 2026, 11:07AM
+I have experienced multiple time the situation where after using quick repair at the workbench, I move over to the scrap machine and use the scrap only junk button and it completely clears my inventory of everthing, including the good 100 percent parts I had. I didn't realize this until I went to install parts I though I had and was told I didn't have the part. There workaround is to manually select each part you want to scrap or to wait until you are finished installing all the good parts first before scrapping anything.  
+
+--- Analiza (2026-12-17, agent) ---
+Nie odtworzone na czystej sciezce: Quick repair (2 OK, 4 FAIL) + Select junk + SCRAP usunelo dokladnie 16 sztuk zlomu, dobre zostaly
+(Scripts/probe_inv_stacks.cs przed i po; Delete usuwa jedna sztuke ze stosu, Condition 255 to nie zlom).
+Przyczyna w UI: Select junk dokladal zlom do biezacego zaznaczenia (po Select all zostawalo wszystko, potwierdzone w grze),
+a CONFIRM byl na tym samym przycisku co SCRAP (podwojny klik = uzbrojenie + potwierdzenie).
+Poprawka 2.1.1 (ScrapPanel.cs): Select junk zastepuje zaznaczenie, CONFIRM zablokowany 1 s po uzbrojeniu,
+bez potwierdzenia scrapowany tylko zlom (ponowne sprawdzenie IsJunk sztuki). Test: G47, G48.
