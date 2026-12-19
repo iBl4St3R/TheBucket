@@ -1,3 +1,5 @@
+> **ZROBIONE 2026-12-08** (prośba od ImportAnyCar): jeden przebieg po `PartPropertyList` zamiast 16 x `GetItems`, także `BodyTuningShop`; potwierdzone w grze. Opis: `Docs/Design/architecture.md`, `Docs/Research/Shop.md`.
+
 # TheBucket: Parts Unlocker zawiesza grę na ~7 s przy każdym wejściu w Body Shop
 
 Dla agenta repo `C:\Users\usmat\source\repos\TheBucket`. Treść przygotował agent ImportAnyCar (2026-12-08); pomiar w grze, CMS2027 Demo, TheBucket 2.1.0, ImportAnyCar 0.23.35 (401 aut z CMS2021).

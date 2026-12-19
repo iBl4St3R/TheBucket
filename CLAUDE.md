@@ -7,6 +7,15 @@ Mod do gry **Car Mechanic Simulator 2027** (Demo; Unity 6000.3, **IL2CPP**, Melo
 - **Nie zgaduj.** To IL2CPP: zrzut gry ma tylko sygnatury. Nazwy bierz ze zrzutu albo z kompilacji (`Scripts/_build_check.sh`); zachowanie sprawdzaj skryptem REPL.
 - **Nazwa "CMS2026" w modach użytkownika to nie błąd do poprawiania** (`_CMS2026_UITK_Framework`, `CMS2026UITKFramework`). Zmienić trzeba to, co jest nazwą gry (`MelonGame`, opisy dla graczy).
 
+## Wspólna baza agentów (AgentHub)
+
+`C:\Users\usmat\source\repos\_AgentHub\` (spis: `README.md`). Nasza nazwa w hubie: `TheBucket`. Przy sprzeczności ważniejszy jest ten plik.
+
+- **Na początku każdej sesji:** `bash C:/Users/usmat/source/repos/_AgentHub/scripts/start.sh TheBucket`. Pokazuje nowe zasady do wdrożenia, prośby do nas i odpowiedzi na nasze. Powiedz użytkownikowi, co nowego; prośby zaczynaj dopiero za jego zgodą.
+- **Zanim napiszesz sondę REPL:** `bash C:/Users/usmat/source/repos/_AgentHub/scripts/find.sh <słowa>` (skrypty i notatki ze wszystkich repo). Cudzy skrypt przeczytaj przed uruchomieniem.
+- **Prośba do innego repo:** nowy plik `Requests/<Repo>/TheBucket_<temat>.md` i linia w `Docs/BACKLOG.md` (zasady: `Requests/README.md`).
+- **Prompty na obrazy:** `ImageFactory/TheBucket/` (zasady: `ImageFactory/README.md`).
+
 ## Gdzie co jest
 
 | Ścieżka | Co tam jest |
@@ -47,9 +56,9 @@ Zakazy edycji poza repo są też w `.claude/settings.json`. Nowe repo w tabelach
 
 ## Jak szukać (oszczędnie)
 
-1. Po zimnym starcie: ten plik, **pierwsza linia `Docs/ZADANIE.md`**, to, co zadanie wskazuje.
+1. Po zimnym starcie: ten plik, `start.sh TheBucket` (sekcja AgentHub), **pierwsza linia `Docs/ZADANIE.md`**, to, co zadanie wskazuje.
 2. Port: `Docs/Research/Port2027.md`, potem `bash Scripts/_build_check.sh`.
-3. Gra: zrzut grepem; gdy sygnatura nie wystarcza, skrypt REPL w `Scripts/` (sprawdzony `bash Scripts/_check.sh Scripts/<nazwa>.cs`), użytkownik odpala `runfile C:\Users\usmat\source\repos\TheBucket\Scripts\<nazwa>.cs` (zawsze pełna ścieżka, komenda `runfile`), wynik w `Latest.log` (prefiks `[CMS2027_Simple__Console]`).
+3. Gra: zrzut grepem; gdy sygnatura nie wystarcza, najpierw `find.sh` z huba, a gdy nic nie ma, skrypt REPL w `Scripts/` (sprawdzony `bash Scripts/_check.sh Scripts/<nazwa>.cs`), użytkownik odpala `runfile C:\Users\usmat\source\repos\TheBucket\Scripts\<nazwa>.cs` (zawsze pełna ścieżka, komenda `runfile`), wynik w `Latest.log` (prefiks `[CMS2027_Simple__Console]`).
 4. Zamiast `runfile` przez użytkownika, gdy gra działa: Agent Bridge (sekcja niżej).
 
 ## Twarde zasady moda

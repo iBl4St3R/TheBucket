@@ -1,4 +1,4 @@
-// probe_inv_stacks.cs (bug "Junk only removes everything"): stosy ekwipunku gracza, sztuki w stosie z UID, stanem i IsJunk.
+// probe_inv_stacks.cs (bug "Junk only removes everything"): stosy ekwipunku gracza, sztuki w stosie z UID, stanem i IsJunk. Tylko odczyt.
 // Pytanie: czy w jednym stosie leza sztuki zlom i dobre, i co zwraca TryFindItem (sztuke czy stos).
 var inv = UnityEngine.Object.FindObjectOfType<Il2CppCMS.Player.Inventory>(true);
 var mgr = inv.ItemsManager;
